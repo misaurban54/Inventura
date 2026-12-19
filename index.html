@@ -3,12 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Skladový Příjem</title>
-    <!-- Tailwind CSS -->
+    <title>Skladník – Rozcestník a Příjem</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Html5-qrcode knihovna pro skenování EAN z kamery -->
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
         body {
@@ -16,33 +13,19 @@
             -webkit-tap-highlight-color: transparent;
             background-color: #f1f5f9;
         }
-        /* Skrytí posuvníku u horizontálních náhledů */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Přizpůsobení čtečky čárových kódů */
-        #reader video {
-            border-radius: 0.75rem;
-            object-fit: cover;
-        }
-        #reader__scan_region {
-            border-radius: 0.75rem;
-            overflow: hidden;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #reader video { border-radius: 0.75rem; object-fit: cover; }
+        #reader__scan_region { border-radius: 0.75rem; overflow: hidden; }
     </style>
 </head>
 <body class="text-slate-800 pb-24">
 
     <!-- Horní fixní stavová lišta (Zafixované úložiště) -->
     <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
-        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2.5 min-w-0">
-                <div id="header-lock-icon" class="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                    <!-- Zámek SVG -->
+                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
                     </svg>
@@ -52,9 +35,11 @@
                     <div id="header-storage-name" class="text-sm font-bold truncate">Nenastaveno</div>
                 </div>
             </div>
-            <div class="flex items-center space-x-2 flex-shrink-0">
-                <span id="header-storage-id" class="hidden sm:inline-block text-xs bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-slate-300 font-mono">---</span>
-                <button onclick="openSettingsModal()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-slate-600 transition text-slate-200" title="Nastavení skladu">
+            <div class="flex items-center space-x-1.5 flex-shrink-0">
+                <button type="button" onclick="switchTab('home')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">
+                    Domů
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-slate-600 transition text-slate-200" title="Nastavení skladu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -67,19 +52,61 @@
     <!-- Hlavní kontejner -->
     <main class="max-w-lg mx-auto px-3 pt-4">
 
-        <!-- ZÁLOŽKA 1: Nový příjem -->
-        <section id="tab-new" class="space-y-4">
-            
-            <!-- Karta: Kdy a Kde (GPS) -->
+        <!-- ROZCESTNÍK -->
+        <section id="tab-home" class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rozcestník modulů</div>
+                <h1 class="text-lg font-bold text-slate-900 mt-0.5">Co chcete dnes udělat?</h1>
+                <p id="home-storage-meta" class="text-xs text-slate-500 mt-1 font-mono">ID: ---</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="switchTab('new')" class="bg-white hover:bg-blue-50/50 active:scale-[0.98] border border-slate-200 rounded-2xl p-4 text-left shadow-sm transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold mb-3">+</div>
+                    <div class="font-bold text-slate-900">Příjem zboží</div>
+                    <div class="text-xs text-slate-500 mt-0.5">EAN, GPS, fotky, e-mail</div>
+                </button>
+
+                <button type="button" onclick="switchTab('catalog')" class="bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200 rounded-2xl p-4 text-left shadow-sm transition">
+                    <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center font-bold mb-3">EAN</div>
+                    <div class="font-bold text-slate-900">Katalog zboží</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Názvy, jednotky, lokace</div>
+                </button>
+
+                <button type="button" onclick="switchTab('history')" class="bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200 rounded-2xl p-4 text-left shadow-sm transition">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold mb-3">LOG</div>
+                    <div class="font-bold text-slate-900">Historie příjmů</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Uložené protokoly</div>
+                </button>
+
+                <button type="button" onclick="openSettingsModal()" class="bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200 rounded-2xl p-4 text-left shadow-sm transition">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold mb-3">ID</div>
+                    <div class="font-bold text-slate-900">Nastavení skladu</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Změna fixace a e-mailu</div>
+                </button>
+
+                <button type="button" onclick="showToast('Modul Výdej zboží je připraven k doplnění')" class="bg-white/75 border border-dashed border-slate-300 rounded-2xl p-4 text-left">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Připraveno</div>
+                    <div class="font-bold text-slate-700 mt-1">Výdej zboží</div>
+                    <div class="text-xs text-slate-400 mt-0.5">Budoucí modul</div>
+                </button>
+
+                <button type="button" onclick="showToast('Modul Inventura je připraven k doplnění')" class="bg-white/75 border border-dashed border-slate-300 rounded-2xl p-4 text-left">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Připraveno</div>
+                    <div class="font-bold text-slate-700 mt-1">Inventura</div>
+                    <div class="text-xs text-slate-400 mt-0.5">Budoucí modul</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ZÁLOŽKA: Nový příjem -->
+        <section id="tab-new" class="hidden space-y-4">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
-                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Čas a poloha příjmu
-                </h2>
-                
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Čas a poloha příjmu</h2>
+
                 <div>
                     <label for="input-datetime" class="block text-xs font-semibold text-slate-500 mb-1">Kdy (Datum a čas)</label>
-                    <input type="datetime-local" id="input-datetime" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-medium focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                    <input type="datetime-local" id="input-datetime" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-medium outline-none focus:border-blue-500">
                 </div>
 
                 <div>
@@ -89,45 +116,42 @@
                     </div>
                     <div class="flex gap-2">
                         <input type="text" id="input-gps" readonly placeholder="Souřadnice nenačteny" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-mono text-slate-700 outline-none">
-                        <button type="button" onclick="getGPSLocation()" id="btn-gps" class="flex-shrink-0 px-4 py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                            <span>GPS</span>
+                        <button type="button" onclick="getGPSLocation()" id="btn-gps" class="flex-shrink-0 px-4 py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold rounded-xl shadow-sm transition">
+                            GPS
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Karta: Položka a EAN -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
-                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                    Údaje o zboží
-                </h2>
-
-                <div>
-                    <label for="input-item" class="block text-xs font-semibold text-slate-500 mb-1">Položka (název nebo kód) *</label>
-                    <input type="text" id="input-item" placeholder="Např. Vruty 4x40 nebo KOD-123" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
-                </div>
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Údaje o zboží</h2>
 
                 <div>
                     <label for="input-ean" class="block text-xs font-semibold text-slate-500 mb-1">EAN kód</label>
                     <div class="flex gap-2">
-                        <input type="text" id="input-ean" inputmode="numeric" placeholder="Zadejte nebo naskenujte" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-mono focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
-                        <button type="button" onclick="openScanner()" class="flex-shrink-0 px-4 py-3 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
-                            <span>Sken</span>
+                        <input type="text" id="input-ean" inputmode="numeric" placeholder="Zadejte nebo naskenujte" oninput="lookupCatalogByEan(this.value)" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-mono outline-none focus:border-blue-500">
+                        <button type="button" onclick="openScanner()" class="flex-shrink-0 px-4 py-3 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-semibold rounded-xl shadow-sm transition">
+                            Sken
                         </button>
                     </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="input-item" class="block text-xs font-semibold text-slate-500">Položka (název nebo kód) *</label>
+                        <button type="button" onclick="saveCurrentToCatalog()" class="text-[11px] font-semibold text-blue-600 hover:underline">Uložit název k EAN</button>
+                    </div>
+                    <input type="text" id="input-item" placeholder="Např. Vruty 4x40 nebo KOD-123" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base outline-none focus:border-blue-500">
                 </div>
 
                 <div class="grid grid-cols-5 gap-2">
                     <div class="col-span-3">
                         <label for="input-qty" class="block text-xs font-semibold text-slate-500 mb-1">Množství *</label>
-                        <input type="number" id="input-qty" inputmode="decimal" step="any" min="0" placeholder="0" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-semibold focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                        <input type="number" id="input-qty" inputmode="decimal" step="any" min="0" placeholder="0" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-semibold outline-none focus:border-blue-500">
                     </div>
                     <div class="col-span-2">
                         <label for="input-unit" class="block text-xs font-semibold text-slate-500 mb-1">Jednotka</label>
-                        <select id="input-unit" class="w-full px-2 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-medium focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                        <select id="input-unit" class="w-full px-2 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-medium outline-none focus:border-blue-500">
                             <option value="ks">ks</option>
                             <option value="bal">bal</option>
                             <option value="krt">krt</option>
@@ -141,80 +165,71 @@
 
                 <div>
                     <label for="input-location" class="block text-xs font-semibold text-slate-500 mb-1">Lokace (regál / pozice)</label>
-                    <input type="text" id="input-location" placeholder="Např. A-04-2" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base uppercase focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                    <input type="text" id="input-location" placeholder="Např. A-04-2" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base uppercase outline-none focus:border-blue-500">
                 </div>
 
                 <div>
                     <label for="input-note" class="block text-xs font-semibold text-slate-500 mb-1">Poznámka (volitelné)</label>
-                    <textarea id="input-note" rows="2" placeholder="Poškozený obal, částečná dodávka..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition"></textarea>
+                    <textarea id="input-note" rows="2" placeholder="Poškozený obal, částečná dodávka..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm outline-none focus:border-blue-500"></textarea>
                 </div>
             </div>
 
-            <!-- Karta: Fotodokumentace -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
-                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    Fotodokumentace
-                </h2>
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Fotodokumentace</h2>
 
-                <!-- Dodací list -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 mb-2">Dodací list (1 foto)</label>
                     <input type="file" id="input-photo-dl" accept="image/*" capture="environment" class="hidden" onchange="handleDeliveryNotePhoto(event)">
-                    <label for="input-photo-dl" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 active:bg-blue-100 text-blue-700 font-semibold rounded-xl cursor-pointer transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <label for="input-photo-dl" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 border-2 border-dashed border-blue-300 bg-blue-50/50 text-blue-700 font-semibold rounded-xl cursor-pointer">
                         <span>Vyfotit dodací list</span>
                     </label>
                     <div id="preview-dl" class="mt-2 hidden relative">
                         <img id="img-dl" src="" alt="Dodací list" class="w-full h-44 object-cover rounded-xl border border-slate-200">
-                        <button type="button" onclick="removeDeliveryNotePhoto()" class="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1.5 shadow-md active:scale-90">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        </button>
+                        <button type="button" onclick="removeDeliveryNotePhoto()" class="absolute top-2 right-2 bg-red-600 text-white rounded-full px-2.5 py-1 text-xs font-bold shadow">X</button>
                     </div>
                 </div>
 
-                <!-- Fotky zboží (více) -->
                 <div class="pt-2 border-t border-slate-100">
                     <label class="block text-xs font-semibold text-slate-500 mb-2">Fotky zboží (možno více)</label>
                     <input type="file" id="input-photo-goods" accept="image/*" capture="environment" multiple class="hidden" onchange="handleGoodsPhotos(event)">
-                    <label for="input-photo-goods" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-semibold rounded-xl cursor-pointer transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <label for="input-photo-goods" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 border-2 border-dashed border-slate-300 bg-slate-50 text-slate-700 font-semibold rounded-xl cursor-pointer">
                         <span>Přidat foto zboží</span>
                     </label>
                     <div id="preview-goods" class="mt-3 flex gap-2.5 overflow-x-auto no-scrollbar pb-1 empty:hidden"></div>
                 </div>
             </div>
 
-            <!-- Akční tlačítka -->
             <div class="space-y-2.5 pt-1">
-                <button type="button" onclick="saveReceipt()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                <button type="button" onclick="saveReceipt()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-2xl shadow-md">
                     Uložit příjem do historie
                 </button>
-
-                <button type="button" onclick="sendProtocolEmail()" class="w-full py-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                <button type="button" onclick="sendProtocolEmail()" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-2xl shadow-md">
                     Odeslat protokol na e-mail
                 </button>
-
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" onclick="copyProtocol()" class="py-3 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-semibold text-sm rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    <button type="button" onclick="copyProtocol()" class="py-3 bg-white border border-slate-300 text-slate-700 font-semibold text-sm rounded-xl">
                         Kopírovat text
                     </button>
-                    <button type="button" onclick="shareProtocolNative()" class="py-3 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-semibold text-sm rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                    <button type="button" onclick="shareProtocolNative()" class="py-3 bg-white border border-slate-300 text-slate-700 font-semibold text-sm rounded-xl">
                         Sdílet s fotkami
                     </button>
                 </div>
-
-                <button type="button" onclick="resetForm()" class="w-full py-2.5 text-slate-500 hover:text-slate-700 font-medium text-xs transition">
+                <button type="button" onclick="resetForm()" class="w-full py-2.5 text-slate-500 text-xs font-medium">
                     Vymazat formulář a začít znovu
                 </button>
             </div>
         </section>
 
-        <!-- ZÁLOŽKA 2: Historie příjemek -->
+        <!-- ZÁLOŽKA: Katalog EAN -->
+        <section id="tab-catalog" class="hidden space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Katalog zboží (EAN)</h2>
+                <span id="catalog-count" class="text-xs font-semibold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="catalog-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ZÁLOŽKA: Historie příjemek -->
         <section id="tab-history" class="hidden space-y-3">
             <div class="flex items-center justify-between px-1">
                 <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Historie v tomto skladu</h2>
@@ -227,14 +242,18 @@
 
     <!-- Spodní mobilní navigace -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg">
-        <div class="max-w-lg mx-auto grid grid-cols-2">
-            <button onclick="switchTab('new')" id="nav-new" class="flex flex-col items-center justify-center py-2.5 text-blue-600 font-semibold border-t-2 border-blue-600">
-                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                <span class="text-xs">Nový příjem</span>
+        <div class="max-w-lg mx-auto grid grid-cols-4">
+            <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center py-2.5 text-blue-600 font-semibold border-t-2 border-blue-600 text-xs">
+                Rozcestník
             </button>
-            <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center py-2.5 text-slate-500 font-medium border-t-2 border-transparent">
-                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-xs">Historie</span>
+            <button type="button" onclick="switchTab('new')" id="nav-new" class="flex flex-col items-center justify-center py-2.5 text-slate-500 font-medium border-t-2 border-transparent text-xs">
+                Příjem
+            </button>
+            <button type="button" onclick="switchTab('catalog')" id="nav-catalog" class="flex flex-col items-center justify-center py-2.5 text-slate-500 font-medium border-t-2 border-transparent text-xs">
+                Katalog
+            </button>
+            <button type="button" onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center py-2.5 text-slate-500 font-medium border-t-2 border-transparent text-xs">
+                Historie
             </button>
         </div>
     </nav>
@@ -243,5 +262,534 @@
     <div id="modal-settings" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-                <h3 class="font-bold text-lg flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2
+                <h3 class="font-bold text-lg">Fixace skladu</h3>
+                <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white font-bold">X</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label for="setting-name" class="block text-xs font-semibold text-slate-500 mb-1">Název skladu *</label>
+                    <input type="text" id="setting-name" placeholder="Např. Centrální sklad Praha" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="setting-id" class="block text-xs font-semibold text-slate-500 mb-1">ID skladu</label>
+                    <input type="text" id="setting-id" placeholder="Např. SKL-01" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-mono uppercase outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="setting-email" class="block text-xs font-semibold text-slate-500 mb-1">Výchozí e-mail pro protokoly</label>
+                    <input type="email" id="setting-email" placeholder="sklad@firma.cz" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base outline-none focus:border-blue-500">
+                </div>
+                <button type="button" onclick="saveSettings()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md">
+                    Uzamknout a uložit sklad
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Skener EAN -->
+    <div id="modal-scanner" class="fixed inset-0 z-50 bg-slate-900/90 hidden flex-col items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+                <h3 class="font-bold text-base">Skenování EAN kódu</h3>
+                <button type="button" onclick="closeScanner()" class="px-3 py-1 bg-slate-800 rounded-lg text-sm font-semibold">Zavřít</button>
+            </div>
+            <div class="p-4">
+                <div id="reader" class="w-full min-h-[260px] bg-slate-950 rounded-xl overflow-hidden"></div>
+                <p id="scanner-status" class="mt-3 text-xs text-center text-slate-500">Namiřte kameru na čárový kód (15–25 cm).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifikace -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg hidden max-w-[90vw] text-center"></div>
+
+    <script>
+        window.addEventListener('error', (e) => {
+            alert('JS chyba: ' + e.message + ' (řádek ' + e.lineno + ')');
+        });
+        window.addEventListener('unhandledrejection', (e) => {
+            alert('Chyba akce: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+        });
+
+        const STORAGE_KEY_SETTINGS = 'sklad_settings_v1';
+        const STORAGE_KEY_HISTORY = 'sklad_history_v1';
+        const STORAGE_KEY_CATALOG = 'sklad_catalog_v1';
+
+        let currentSettings = null;
+        let dlPhotoData = null;
+        let goodsPhotos = [];
+        let html5QrCode = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setCurrentDateTime();
+            loadSettings();
+            renderHistory();
+            renderCatalog();
+        });
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        function setCurrentDateTime() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('input-datetime').value = now.toISOString().slice(0, 16);
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (raw) {
+                    currentSettings = JSON.parse(raw);
+                    updateHeader();
+                } else {
+                    openSettingsModal();
+                }
+            } catch {
+                openSettingsModal();
+            }
+        }
+
+        function updateHeader() {
+            if (!currentSettings) return;
+            document.getElementById('header-storage-name').textContent = currentSettings.name || 'Nenastaveno';
+            document.getElementById('home-storage-meta').textContent =
+                `ID: ${currentSettings.id || '---'} · E-mail: ${currentSettings.email || 'nenastaven'}`;
+        }
+
+        function openSettingsModal() {
+            const modal = document.getElementById('modal-settings');
+            if (currentSettings) {
+                document.getElementById('setting-name').value = currentSettings.name || '';
+                document.getElementById('setting-id').value = currentSettings.id || '';
+                document.getElementById('setting-email').value = currentSettings.email || '';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('modal-settings');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSettings() {
+            const name = document.getElementById('setting-name').value.trim();
+            const id = document.getElementById('setting-id').value.trim().toUpperCase();
+            const email = document.getElementById('setting-email').value.trim();
+            if (!name) {
+                alert('Zadejte prosím název skladu.');
+                return;
+            }
+            currentSettings = { name, id: id || 'SKL-01', email };
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(currentSettings));
+            updateHeader();
+            closeSettingsModal();
+            showToast('Sklad byl uzamčen a uložen');
+        }
+
+        function switchTab(tab) {
+            const tabs = ['home', 'new', 'catalog', 'history'];
+            tabs.forEach(t => {
+                document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+                const nav = document.getElementById('nav-' + t);
+                if (t === tab) {
+                    nav.classList.add('text-blue-600', 'font-semibold', 'border-blue-600');
+                    nav.classList.remove('text-slate-500', 'font-medium', 'border-transparent');
+                } else {
+                    nav.classList.remove('text-blue-600', 'font-semibold', 'border-blue-600');
+                    nav.classList.add('text-slate-500', 'font-medium', 'border-transparent');
+                }
+            });
+            if (tab === 'history') renderHistory();
+            if (tab === 'catalog') renderCatalog();
+        }
+
+        function getGPSLocation() {
+            const input = document.getElementById('input-gps');
+            const accEl = document.getElementById('gps-accuracy');
+            const btn = document.getElementById('btn-gps');
+
+            if (!navigator.geolocation) {
+                alert('Tento prohlížeč nepodporuje GPS (Geolocation API).');
+                return;
+            }
+
+            btn.disabled = true;
+            input.value = 'Načítám polohu...';
+            accEl.textContent = '';
+
+            const onSuccess = (pos) => {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lon = pos.coords.longitude.toFixed(6);
+                const acc = Math.round(pos.coords.accuracy);
+                input.value = `${lat}, ${lon}`;
+                accEl.textContent = `přesnost ±${acc} m`;
+                btn.disabled = false;
+                showToast('GPS poloha načtena');
+            };
+
+            const onFinalError = (err) => {
+                btn.disabled = false;
+                input.value = '';
+                const msgs = {
+                    1: 'Přístup k poloze byl zakázán. Povolte polohu pro tento web v nastavení prohlížeče.',
+                    2: 'Poloha není momentálně dostupná (zkuste to venku nebo zapněte GPS).',
+                    3: 'Vypršel časový limit pro zjištění polohy.'
+                };
+                accEl.textContent = 'chyba';
+                alert(msgs[err.code] || ('Chyba GPS: ' + err.message));
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                onSuccess,
+                (err) => {
+                    if (err.code === 1) {
+                        onFinalError(err);
+                    } else {
+                        navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
+                            enableHighAccuracy: false,
+                            timeout: 10000,
+                            maximumAge: 60000
+                        });
+                    }
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+            );
+        }
+
+        function openScanner() {
+            const modal = document.getElementById('modal-scanner');
+            const status = document.getElementById('scanner-status');
+
+            if (typeof Html5Qrcode === 'undefined') {
+                alert('Knihovna pro skenování se nenačetla (zkontrolujte připojení k internetu nebo blokátor reklam).');
+                return;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            status.textContent = 'Spouštím kameru...';
+
+            const formats = [
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.UPC_A,
+                Html5QrcodeSupportedFormats.UPC_E,
+                Html5QrcodeSupportedFormats.CODE_128,
+                Html5QrcodeSupportedFormats.QR_CODE
+            ];
+
+            html5QrCode = new Html5Qrcode('reader', { formatsToSupport: formats });
+            html5QrCode.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 250, height: 150 } },
+                (decodedText) => {
+                    if (navigator.vibrate) navigator.vibrate(60);
+                    document.getElementById('input-ean').value = decodedText;
+                    lookupCatalogByEan(decodedText);
+                    showToast('Naskenováno: ' + decodedText);
+                    closeScanner();
+                },
+                () => {}
+            ).then(() => {
+                status.textContent = 'Namiřte kameru na čárový kód (15–25 cm).';
+            }).catch((err) => {
+                status.textContent = 'Chyba kamery: ' + err;
+                alert('Nepodařilo se spustit skener: ' + err);
+            });
+        }
+
+        function closeScanner() {
+            const modal = document.getElementById('modal-scanner');
+            const hide = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    hide();
+                }).catch(() => hide());
+            } else {
+                hide();
+            }
+        }
+
+        function getCatalog() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_CATALOG) || '{}'); }
+            catch { return {}; }
+        }
+
+        function saveCatalog(cat) {
+            localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(cat));
+        }
+
+        function lookupCatalogByEan(ean) {
+            const key = (ean || '').trim();
+            if (!key) return;
+            const cat = getCatalog();
+            if (cat[key]) {
+                document.getElementById('input-item').value = cat[key].name || '';
+                if (cat[key].unit) document.getElementById('input-unit').value = cat[key].unit;
+                if (cat[key].location && !document.getElementById('input-location').value) {
+                    document.getElementById('input-location').value = cat[key].location;
+                }
+                showToast('Nalezeno v katalogu: ' + cat[key].name);
+            }
+        }
+
+        function saveCurrentToCatalog() {
+            const ean = document.getElementById('input-ean').value.trim();
+            const name = document.getElementById('input-item').value.trim();
+            const unit = document.getElementById('input-unit').value;
+            const location = document.getElementById('input-location').value.trim().toUpperCase();
+            if (!ean || !name) {
+                alert('Pro uložení do katalogu zadejte EAN i název položky.');
+                return;
+            }
+            const cat = getCatalog();
+            cat[ean] = { name, unit, location };
+            saveCatalog(cat);
+            showToast('Uloženo do katalogu EAN');
+        }
+
+        function renderCatalog() {
+            const cat = getCatalog();
+            const keys = Object.keys(cat);
+            document.getElementById('catalog-count').textContent = keys.length;
+            const list = document.getElementById('catalog-list');
+            if (!keys.length) {
+                list.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-200">Zatím žádná položka v katalogu.</div>';
+                return;
+            }
+            list.innerHTML = keys.map(ean => {
+                const it = cat[ean];
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</div>
+                            <div class="text-xs text-slate-500 font-mono">EAN: ${escapeHtml(ean)} · ${escapeHtml(it.unit || 'ks')} ${it.location ? '· ' + escapeHtml(it.location) : ''}</div>
+                        </div>
+                        <div class="flex gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="editCatalogItem('${escapeAttr(ean)}')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">Upravit</button>
+                            <button type="button" onclick="deleteCatalogItem('${escapeAttr(ean)}')" class="px-2.5 py-1.5 text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100 rounded-lg">Smazat</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editCatalogItem(ean) {
+            const cat = getCatalog();
+            if (!cat[ean]) return;
+            const newName = prompt('Nový název zboží pro EAN ' + ean + ':', cat[ean].name);
+            if (newName !== null && newName.trim()) {
+                cat[ean].name = newName.trim();
+                saveCatalog(cat);
+                renderCatalog();
+                showToast('Název aktualizován');
+            }
+        }
+
+        function deleteCatalogItem(ean) {
+            if (!confirm('Smazat EAN ' + ean + ' z katalogu?')) return;
+            const cat = getCatalog();
+            delete cat[ean];
+            saveCatalog(cat);
+            renderCatalog();
+        }
+
+        function handleDeliveryNotePhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                dlPhotoData = { dataUrl: e.target.result, file };
+                document.getElementById('img-dl').src = e.target.result;
+                document.getElementById('preview-dl').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeDeliveryNotePhoto() {
+            dlPhotoData = null;
+            document.getElementById('input-photo-dl').value = '';
+            document.getElementById('preview-dl').classList.add('hidden');
+        }
+
+        function handleGoodsPhotos(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    goodsPhotos.push({ dataUrl: e.target.result, file });
+                    renderGoodsPreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderGoodsPreviews() {
+            const container = document.getElementById('preview-goods');
+            container.innerHTML = goodsPhotos.map((p, idx) => `
+                <div class="relative flex-shrink-0">
+                    <img src="${p.dataUrl}" class="w-24 h-24 object-cover rounded-xl border border-slate-200">
+                    <button type="button" onclick="removeGoodsPhoto(${idx})" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white rounded-full px-1.5 py-0.5 text-xs font-bold shadow">X</button>
+                </div>
+            `).join('');
+        }
+
+        function removeGoodsPhoto(idx) {
+            goodsPhotos.splice(idx, 1);
+            renderGoodsPreviews();
+        }
+
+        function collectFormData() {
+            const gps = document.getElementById('input-gps').value.trim();
+            return {
+                id: Date.now(),
+                storageName: currentSettings ? currentSettings.name : 'Nenastaveno',
+                storageId: currentSettings ? currentSettings.id : '---',
+                datetime: document.getElementById('input-datetime').value,
+                gps,
+                item: document.getElementById('input-item').value.trim(),
+                ean: document.getElementById('input-ean').value.trim(),
+                qty: document.getElementById('input-qty').value.trim(),
+                unit: document.getElementById('input-unit').value,
+                location: document.getElementById('input-location').value.trim().toUpperCase(),
+                note: document.getElementById('input-note').value.trim(),
+                hasDlPhoto: !!dlPhotoData,
+                goodsPhotosCount: goodsPhotos.length
+            };
+        }
+
+        function formatProtocolText(d) {
+            const mapsLink = d.gps ? `https://maps.google.com/?q=${encodeURIComponent(d.gps)}` : '';
+            return [
+                'PROTOKOL O PŘÍJMU ZBOŽÍ',
+                `Sklad: ${d.storageName} (${d.storageId})`,
+                `Datum a čas: ${d.datetime.replace('T', ' ')}`,
+                `GPS: ${d.gps || 'neuvedeno'}${mapsLink ? ' (' + mapsLink + ')' : ''}`,
+                '-----------------------------',
+                `Položka: ${d.item || 'neuvedeno'}`,
+                `EAN: ${d.ean || 'neuvedeno'}`,
+                `Množství: ${d.qty || '0'} ${d.unit}`,
+                `Lokace: ${d.location || 'neuvedeno'}`,
+                `Poznámka: ${d.note || '-'}`,
+                '-----------------------------',
+                `Dodací list (foto): ${d.hasDlPhoto ? 'Ano' : 'Ne'}`,
+                `Počet fotek zboží: ${d.goodsPhotosCount}`
+            ].join('\n');
+        }
+
+        function saveReceipt() {
+            const d = collectFormData();
+            if (!d.item || !d.qty) {
+                alert('Vyplňte prosím alespoň název položky a množství.');
+                return;
+            }
+            if (d.ean && d.item) {
+                const cat = getCatalog();
+                cat[d.ean] = { name: d.item, unit: d.unit, location: d.location };
+                saveCatalog(cat);
+            }
+            const history = getHistory();
+            history.unshift(d);
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history.slice(0, 100)));
+            renderHistory();
+            showToast('Příjem uložen do historie');
+        }
+
+        function getHistory() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]'); }
+            catch { return []; }
+        }
+
+        function renderHistory() {
+            const history = getHistory();
+            document.getElementById('history-count').textContent = history.length;
+            const list = document.getElementById('history-list');
+            if (!history.length) {
+                list.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-200">Zatím žádné uložené příjmy.</div>';
+                return;
+            }
+            list.innerHTML = history.map(h => `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="font-bold text-slate-800 truncate">${escapeHtml(h.item)}</div>
+                        <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-lg flex-shrink-0">${escapeHtml(h.qty)} ${escapeHtml(h.unit)}</span>
+                    </div>
+                    <div class="text-xs text-slate-500">${escapeHtml((h.datetime || '').replace('T', ' '))} · ${escapeHtml(h.location || 'bez lokace')}</div>
+                    ${h.ean ? `<div class="text-xs font-mono text-slate-400">EAN: ${escapeHtml(h.ean)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function sendProtocolEmail() {
+            const d = collectFormData();
+            const to = currentSettings && currentSettings.email ? currentSettings.email : '';
+            const subject = `Příjem zboží – ${d.storageId} – ${d.item || 'Bez názvu'}`;
+            const body = formatProtocolText(d);
+            window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+
+        function copyProtocol() {
+            const text = formatProtocolText(collectFormData());
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Protokol zkopírován do schránky');
+            }).catch(() => alert(text));
+        }
+
+        async function shareProtocolNative() {
+            const d = collectFormData();
+            const text = formatProtocolText(d);
+            const files = [];
+            if (dlPhotoData && dlPhotoData.file) files.push(dlPhotoData.file);
+            goodsPhotos.forEach(p => { if (p.file) files.push(p.file); });
+
+            if (navigator.share) {
+                try {
+                    const shareData = { title: 'Protokol o příjmu zboží', text };
+                    if (files.length && navigator.canShare && navigator.canShare({ files })) {
+                        shareData.files = files;
+                    }
+                    await navigator.share(shareData);
+                } catch (err) {
+                    if (err.name !== 'AbortError') showToast('Sdílení zrušeno nebo nedostupné');
+                }
+            } else {
+                copyProtocol();
+            }
+        }
+
+        function resetForm() {
+            if (!confirm('Vymazat celý formulář?')) return;
+            ['input-item', 'input-ean', 'input-qty', 'input-location', 'input-note', 'input-gps'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('gps-accuracy').textContent = '';
+            removeDeliveryNotePhoto();
+            goodsPhotos = [];
+            renderGoodsPreviews();
+            setCurrentDateTime();
+            showToast('Formulář vymazán');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
+            })[s]);
+        }
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>
