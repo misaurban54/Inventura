@@ -1,973 +1,247 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Inventura Sklad</title>
-  <style>
-    :root {
-      --primary: #1976d2;
-      --primary-dark: #115293;
-      --success: #2e7d32;
-      --danger: #d32f2f;
-      --warning: #ed6c02;
-      --bg: #f4f6f8;
-      --surface: #ffffff;
-      --text: #212121;
-      --text-muted: #666666;
-      --border: #e0e0e0;
-      --locked-bg: #f9fbe7;
-      --locked-border: #cddc39;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    header {
-      background-color: var(--primary);
-      color: white;
-      padding: 10px 16px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-      z-index: 10;
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .header-top h1 {
-      font-size: 1.1rem;
-      font-weight: 600;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-header {
-      background: rgba(255,255,255,0.2);
-      border: none;
-      color: white;
-      padding: 6px 10px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      font-weight: 500;
-    }
-
-    .header-meta {
-      font-size: 0.75rem;
-      opacity: 0.9;
-      margin-top: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .search-panel {
-      background: var(--surface);
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .search-input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-input-wrap input {
-      width: 100%;
-      padding: 10px 36px 10px 12px;
-      font-size: 1rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      outline: none;
-    }
-
-    .search-input-wrap input:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-clear-search {
-      position: absolute;
-      right: 8px;
-      background: none;
-      border: none;
-      font-size: 1.2rem;
-      color: #999;
-      cursor: pointer;
-      display: none;
-    }
-
-    .status-summary {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .content-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .item-card {
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      position: relative;
-    }
-
-    .item-card.locked {
-      background: var(--locked-bg);
-      border-color: var(--locked-border);
-    }
-
-    .card-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .item-name {
-      font-size: 1rem;
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .badge-locked {
-      background-color: var(--warning);
-      color: white;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 0.7rem;
-      font-weight: bold;
-      white-space: nowrap;
-    }
-
-    .badge-open {
-      background-color: #e0e0e0;
-      color: #555;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 0.7rem;
-      font-weight: bold;
-      white-space: nowrap;
-    }
-
-    .item-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      line-height: 1.4;
-    }
-
-    .quantities-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      background: #fafafa;
-      border: 1px solid #eeeeee;
-      border-radius: 6px;
-      padding: 8px;
-      text-align: center;
-      margin-bottom: 8px;
-    }
-
-    .qty-box span.label {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .qty-box span.val {
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .val.diff-ok { color: var(--success); }
-    .val.diff-warn { color: var(--danger); }
-
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    button.btn-primary {
-      flex: 1;
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 10px;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button.btn-next-run {
-      flex: 1;
-      background: #455a64;
-      color: white;
-      border: none;
-      padding: 8px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .audit-stamp {
-      font-size: 0.7rem;
-      color: #777;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed #ddd;
-      word-break: break-all;
-    }
-
-    /* Modaly */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-      display: none;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal-window {
-      background: var(--surface);
-      width: 100%;
-      max-width: 450px;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .modal-subtitle {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .input-field-wrap {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .input-field-wrap input {
-      flex: 1;
-      font-size: 1.6rem;
-      padding: 10px;
-      text-align: center;
-      font-weight: bold;
-      border: 2px solid var(--primary);
-      border-radius: 8px;
-      outline: none;
-    }
-
-    .btn-sign {
-      background: #eceff1;
-      color: #37474f;
-      border: 2px solid #cfd8dc;
-      border-radius: 8px;
-      font-size: 1.3rem;
-      font-weight: bold;
-      width: 55px;
-      cursor: pointer;
-    }
-
-    .quick-add-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .quick-add-grid button {
-      background: #e3f2fd;
-      color: var(--primary-dark);
-      border: none;
-      padding: 10px 4px;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .quick-add-grid button.neg {
-      background: #ffebee;
-      color: var(--danger);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .modal-actions button {
-      flex: 1;
-      padding: 12px;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      font-weight: bold;
-      border: none;
-      cursor: pointer;
-    }
-
-    .btn-cancel {
-      background: #e0e0e0;
-      color: #424242;
-    }
-
-    .btn-confirm {
-      background: var(--success);
-      color: white;
-    }
-
-    .data-section {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    textarea.code-paste {
-      width: 100%;
-      height: 90px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px;
-      font-family: monospace;
-      font-size: 0.8rem;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Skladový Příjem</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Html5-qrcode knihovna pro skenování EAN z kamery -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f1f5f9;
+        }
+        /* Skrytí posuvníku u horizontálních náhledů */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Přizpůsobení čtečky čárových kódů */
+        #reader video {
+            border-radius: 0.75rem;
+            object-fit: cover;
+        }
+        #reader__scan_region {
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+    </style>
 </head>
-<body>
+<body class="text-slate-800 pb-24">
 
-  <header>
-    <div class="header-top">
-      <h1 id="appTitle">Inventura Sklad</h1>
-      <div class="header-actions">
-        <button class="btn-header" onclick="openDataModal()">Data / Zdroj</button>
-        <button class="btn-header" onclick="exportResultsCSV()">CSV</button>
-        <button class="btn-header" onclick="exportResultsJSON()">JSON</button>
-      </div>
-    </div>
-    <div class="header-meta">
-      <span id="headerBatch">ID: -</span>
-      <span id="headerVer">Verze dat: -</span>
-    </div>
-  </header>
-
-  <section class="search-panel">
-    <div class="search-input-wrap">
-      <input type="text" id="searchInput" placeholder="Hledat název, EAN, kód položky..." oninput="handleSearch()">
-      <button class="btn-clear-search" id="clearSearchBtn" onclick="clearSearch()">&times;</button>
-    </div>
-    <div class="status-summary">
-      <span id="statProgress">Hotovo: 0 / 0</span>
-      <span id="statGPS">GPS: Hledám...</span>
-    </div>
-  </section>
-
-  <main class="content-area" id="itemsList">
-    <!-- Seznam položek -->
-  </main>
-
-  <!-- Modal zadávání množství -->
-  <div class="modal-overlay" id="countModal">
-    <div class="modal-window">
-      <div class="modal-header" id="modalItemTitle">Zadání množství</div>
-      <div class="modal-subtitle" id="modalItemSubtitle">Požadováno: 0 KS</div>
-
-      <div class="input-field-wrap">
-        <button type="button" class="btn-sign" onclick="toggleSign()" title="Otočit znaménko (+/-)">+/-</button>
-        <!-- inputmode="decimal" povolí záporná čísla a desetinnou čárku na Androidu -->
-        <input type="text" inputmode="decimal" id="modalInputQty" placeholder="0" autocomplete="off">
-      </div>
-
-      <div class="quick-add-grid">
-        <button type="button" onclick="modifyQty(1)">+1</button>
-        <button type="button" onclick="modifyQty(5)">+5</button>
-        <button type="button" onclick="modifyQty(10)">+10</button>
-        <button type="button" onclick="modifyQty(50)">+50</button>
-        <button type="button" class="neg" onclick="modifyQty(-1)">-1</button>
-        <button type="button" class="neg" onclick="modifyQty(-5)">-5</button>
-        <button type="button" class="neg" onclick="modifyQty(-10)">-10</button>
-        <button type="button" class="neg" onclick="resetToZero()">0</button>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-cancel" onclick="closeCountModal()">Zrušit</button>
-        <button type="button" class="btn-confirm" onclick="saveAndLockCurrentItem()">Uložit a uzamknout</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Správa dat -->
-  <div class="modal-overlay" id="dataModal">
-    <div class="modal-window">
-      <div class="modal-header">Správa dat inventury</div>
-      <div class="modal-subtitle">Načtení nového zadání z JSON nebo CSV</div>
-      
-      <div class="data-section">
-        <label style="font-size: 0.85rem; font-weight: 600;">1. Nahrát soubor (JSON / CSV):</label>
-        <input type="file" id="fileUploadInput" accept=".json,.csv,.txt" onchange="handleFileSelected(event)">
-
-        <label style="font-size: 0.85rem; font-weight: 600; margin-top: 6px;">2. Vložit JSON nebo CSV textem:</label>
-        <textarea class="code-paste" id="dataTextInput" placeholder="Vložte sem JSON strukturu nebo CSV řádky..."></textarea>
-        
-        <button type="button" class="btn-primary" onclick="loadFromTextInput()">Zpracovat vložený text</button>
-
-        <hr style="border: 0; border-top: 1px solid var(--border); margin: 6px 0;">
-
-        <button type="button" class="btn-cancel" style="background:#ffebee; color:#c62828;" onclick="resetCurrentInventory()">Resetovat tuto inventuru</button>
-        <button type="button" class="btn-cancel" onclick="closeDataModal()">Zavřít</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    /**
-     * VÝCHOZÍ SPECIFIKACE DATOVÉHO BALÍČKU
-     * Tento objekt můžete kdykoliv před distribucí přepsat vašimi ostrými daty.
-     */
-    const DEFAULT_INVENTORY_SPEC = {
-      inventura_id: "INV-2026-SKLAD-A",
-      nazev_akce: "Hlavní sklad - Zóna A",
-      verze_dat: "1.0",
-      polozky: [
-        { cispol: "1001", ean: "8594001234567", nazev: "Ochranné rukavice PU vel. 10", mj: "PAR", pozadovano: 50 },
-        { cispol: "1002", ean: "8594007654321", nazev: "Řezný kotouč na ocel 125x1.0", mj: "KS", pozadovano: 120 },
-        { cispol: "1003", ean: "4006381333931", nazev: "Svářecí elektrody E-B 121 2.5mm", mj: "BAL", pozadovano: 15 },
-        { cispol: "1004", ean: "8595012398741", nazev: "Technický líh 1L", mj: "L", pozadovano: 30 },
-        { cispol: "1005", ean: "8595012398742", nazev: "Svařovací drát SG2 0.8mm", mj: "KG", pozadovano: 75 }
-      ]
-    };
-
-    // Aplikační stav
-    let currentSpec = null;
-    let inventoryState = [];
-    let activeEditingId = null;
-    let currentGPS = { lat: null, lng: null, acc: null, ready: false };
-
-    function normalizeStr(str) {
-      if (!str) return "";
-      return str.toString()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      initData();
-      initGPS();
-      renderUI();
-    });
-
-    function getStorageKey(invId) {
-      return `inventura_state_${invId}`;
-    }
-
-    function initData() {
-      currentSpec = DEFAULT_INVENTORY_SPEC;
-      const key = getStorageKey(currentSpec.inventura_id);
-      const saved = localStorage.getItem(key);
-
-      if (saved) {
-        try {
-          inventoryState = JSON.parse(saved);
-        } catch (e) {
-          buildFreshState();
-        }
-      } else {
-        buildFreshState();
-      }
-    }
-
-    function buildFreshState() {
-      inventoryState = currentSpec.polozky.map((p, idx) => ({
-        id: `row-${idx + 1}`,
-        cispol: String(p.cispol || ""),
-        ean: String(p.ean || ""),
-        nazev: String(p.nazev || ""),
-        mj: String(p.mj || "KS").toUpperCase(),
-        pozadovano: Number(p.pozadovano) || 0,
-        fyzicky: null,
-        locked: false,
-        timestamp: "",
-        gps: ""
-      }));
-      saveCurrentState();
-    }
-
-    function saveCurrentState() {
-      if (!currentSpec) return;
-      const key = getStorageKey(currentSpec.inventura_id);
-      localStorage.setItem(key, JSON.stringify(inventoryState));
-      updateSummary();
-    }
-
-    function initGPS() {
-      const statusLabel = document.getElementById("statGPS");
-      if (!navigator.geolocation) {
-        statusLabel.innerText = "GPS: nepodporováno";
-        return;
-      }
-
-      navigator.geolocation.watchPosition(
-        (pos) => {
-          currentGPS.lat = pos.coords.latitude.toFixed(6);
-          currentGPS.lng = pos.coords.longitude.toFixed(6);
-          currentGPS.acc = Math.round(pos.coords.accuracy);
-          currentGPS.ready = true;
-          statusLabel.innerText = `GPS: ±${currentGPS.acc}m`;
-        },
-        () => {
-          statusLabel.innerText = "GPS: nedostupná";
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
-      );
-    }
-
-    function renderUI() {
-      document.getElementById("appTitle").innerText = currentSpec.nazev_akce || "Inventura";
-      document.getElementById("headerBatch").innerText = `ID: ${currentSpec.inventura_id}`;
-      document.getElementById("headerVer").innerText = `Verze dat: ${currentSpec.verze_dat || '1.0'}`;
-      renderList();
-    }
-
-    function renderList() {
-      const listContainer = document.getElementById("itemsList");
-      const searchVal = normalizeStr(document.getElementById("searchInput").value);
-
-      listContainer.innerHTML = "";
-
-      const filtered = inventoryState.filter(item => {
-        if (!searchVal) return true;
-        const nName = normalizeStr(item.nazev);
-        const nEan = normalizeStr(item.ean);
-        const nCis = normalizeStr(item.cispol);
-        return nName.includes(searchVal) || nEan.includes(searchVal) || nCis.includes(searchVal);
-      });
-
-      if (filtered.length === 0) {
-        listContainer.innerHTML = `<div style="text-align:center; padding: 40px; color: #888;">Žádná položka neodpovídá hledání</div>`;
-        updateSummary();
-        return;
-      }
-
-      filtered.forEach(item => {
-        const card = document.createElement("div");
-        card.className = `item-card ${item.locked ? 'locked' : ''}`;
-
-        let rozdilHtml = "-";
-        if (item.fyzicky !== null) {
-          const diff = Number((item.fyzicky - item.pozadovano).toFixed(3));
-          const diffClass = diff === 0 ? "diff-ok" : "diff-warn";
-          const diffSign = diff > 0 ? `+${diff}` : `${diff}`;
-          rozdilHtml = `<span class="val ${diffClass}">${diffSign} ${item.mj}</span>`;
-        }
-
-        const auditInfo = item.locked ? `
-          <div class="audit-stamp">
-            🕒 ${item.timestamp || 'Neznámý čas'} | 📍 ${item.gps || 'Bez GPS'}
-          </div>
-        ` : '';
-
-        card.innerHTML = `
-          <div class="card-title-row">
-            <span class="item-name">${escapeHtml(item.nazev)}</span>
-            <span class="${item.locked ? 'badge-locked' : 'badge-open'}">${item.locked ? 'UZAMČENO' : 'K ZADÁNÍ'}</span>
-          </div>
-          <div class="item-meta">
-            Kód: <b>${escapeHtml(item.cispol)}</b> | EAN: <b>${escapeHtml(item.ean || '-')}</b>
-          </div>
-          <div class="quantities-row">
-            <div class="qty-box">
-              <span class="label">Požadováno</span>
-              <span class="val">${item.pozadovano} ${item.mj}</span>
+    <!-- Horní fixní stavová lišta (Zafixované úložiště) -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
+        <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5 min-w-0">
+                <div id="header-lock-icon" class="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                    <!-- Zámek SVG -->
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-tight">Aktivní uzamčený sklad</div>
+                    <div id="header-storage-name" class="text-sm font-bold truncate">Nenastaveno</div>
+                </div>
             </div>
-            <div class="qty-box">
-              <span class="label">Fyzicky</span>
-              <span class="val">${item.fyzicky !== null ? item.fyzicky + ' ' + item.mj : '-'}</span>
+            <div class="flex items-center space-x-2 flex-shrink-0">
+                <span id="header-storage-id" class="hidden sm:inline-block text-xs bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-slate-300 font-mono">---</span>
+                <button onclick="openSettingsModal()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-slate-600 transition text-slate-200" title="Nastavení skladu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
             </div>
-            <div class="qty-box">
-              <span class="label">Rozdíl</span>
-              ${rozdilHtml}
+        </div>
+    </header>
+
+    <!-- Hlavní kontejner -->
+    <main class="max-w-lg mx-auto px-3 pt-4">
+
+        <!-- ZÁLOŽKA 1: Nový příjem -->
+        <section id="tab-new" class="space-y-4">
+            
+            <!-- Karta: Kdy a Kde (GPS) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Čas a poloha příjmu
+                </h2>
+                
+                <div>
+                    <label for="input-datetime" class="block text-xs font-semibold text-slate-500 mb-1">Kdy (Datum a čas)</label>
+                    <input type="datetime-local" id="input-datetime" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-medium focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-500">Kde (GPS souřadnice)</label>
+                        <span id="gps-accuracy" class="text-[11px] font-medium text-slate-400"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-gps" readonly placeholder="Souřadnice nenačteny" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-mono text-slate-700 outline-none">
+                        <button type="button" onclick="getGPSLocation()" id="btn-gps" class="flex-shrink-0 px-4 py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span>GPS</span>
+                        </button>
+                    </div>
+                </div>
             </div>
-          </div>
-          ${auditInfo}
-          <div class="card-actions">
-            ${!item.locked 
-              ? `<button class="btn-primary" onclick="openCountModal('${item.id}')">Zadat fyzický stav</button>`
-              : `<button class="btn-next-run" onclick="createCorrectionRow('${item.id}')">+ Další zjištění (požadováno 0)</button>`
-            }
-          </div>
-        `;
-        listContainer.appendChild(card);
-      });
 
-      updateSummary();
-    }
+            <!-- Karta: Položka a EAN -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                    Údaje o zboží
+                </h2>
 
-    function updateSummary() {
-      const total = inventoryState.length;
-      const locked = inventoryState.filter(i => i.locked).length;
-      document.getElementById("statProgress").innerText = `Hotovo: ${locked} / ${total}`;
-    }
+                <div>
+                    <label for="input-item" class="block text-xs font-semibold text-slate-500 mb-1">Položka (název nebo kód) *</label>
+                    <input type="text" id="input-item" placeholder="Např. Vruty 4x40 nebo KOD-123" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                </div>
 
-    function openCountModal(id) {
-      activeEditingId = id;
-      const item = inventoryState.find(i => i.id === id);
-      if (!item || item.locked) return;
+                <div>
+                    <label for="input-ean" class="block text-xs font-semibold text-slate-500 mb-1">EAN kód</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-ean" inputmode="numeric" placeholder="Zadejte nebo naskenujte" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-mono focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                        <button type="button" onclick="openScanner()" class="flex-shrink-0 px-4 py-3 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                            <span>Sken</span>
+                        </button>
+                    </div>
+                </div>
 
-      document.getElementById("modalItemTitle").innerText = item.nazev;
-      document.getElementById("modalItemSubtitle").innerText = `Kód: ${item.cispol} | Požadováno: ${item.pozadovano} ${item.mj}`;
+                <div class="grid grid-cols-5 gap-2">
+                    <div class="col-span-3">
+                        <label for="input-qty" class="block text-xs font-semibold text-slate-500 mb-1">Množství *</label>
+                        <input type="number" id="input-qty" inputmode="decimal" step="any" min="0" placeholder="0" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-semibold focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                    </div>
+                    <div class="col-span-2">
+                        <label for="input-unit" class="block text-xs font-semibold text-slate-500 mb-1">Jednotka</label>
+                        <select id="input-unit" class="w-full px-2 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base font-medium focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                            <option value="ks">ks</option>
+                            <option value="bal">bal</option>
+                            <option value="krt">krt</option>
+                            <option value="pal">pal</option>
+                            <option value="kg">kg</option>
+                            <option value="m">m</option>
+                            <option value="l">l</option>
+                        </select>
+                    </div>
+                </div>
 
-      const input = document.getElementById("modalInputQty");
-      input.value = item.fyzicky !== null ? item.fyzicky : "";
-      document.getElementById("countModal").classList.add("active");
-      input.focus();
-    }
+                <div>
+                    <label for="input-location" class="block text-xs font-semibold text-slate-500 mb-1">Lokace (regál / pozice)</label>
+                    <input type="text" id="input-location" placeholder="Např. A-04-2" class="w-full px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-base uppercase focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+                </div>
 
-    function closeCountModal() {
-      document.getElementById("countModal").classList.remove("active");
-      activeEditingId = null;
-    }
+                <div>
+                    <label for="input-note" class="block text-xs font-semibold text-slate-500 mb-1">Poznámka (volitelné)</label>
+                    <textarea id="input-note" rows="2" placeholder="Poškozený obal, částečná dodávka..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition"></textarea>
+                </div>
+            </div>
 
-    function toggleSign() {
-      const input = document.getElementById("modalInputQty");
-      let val = input.value.trim();
-      if (!val || val === "0") {
-        input.value = "-";
-        return;
-      }
-      if (val.startsWith("-")) {
-        input.value = val.substring(1);
-      } else {
-        input.value = "-" + val;
-      }
-    }
+            <!-- Karta: Fotodokumentace -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Fotodokumentace
+                </h2>
 
-    function modifyQty(amount) {
-      const input = document.getElementById("modalInputQty");
-      let current = parseFloat(input.value.replace(",", ".")) || 0;
-      let res = Number((current + amount).toFixed(3));
-      input.value = res;
-    }
+                <!-- Dodací list -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-2">Dodací list (1 foto)</label>
+                    <input type="file" id="input-photo-dl" accept="image/*" capture="environment" class="hidden" onchange="handleDeliveryNotePhoto(event)">
+                    <label for="input-photo-dl" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 active:bg-blue-100 text-blue-700 font-semibold rounded-xl cursor-pointer transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span>Vyfotit dodací list</span>
+                    </label>
+                    <div id="preview-dl" class="mt-2 hidden relative">
+                        <img id="img-dl" src="" alt="Dodací list" class="w-full h-44 object-cover rounded-xl border border-slate-200">
+                        <button type="button" onclick="removeDeliveryNotePhoto()" class="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1.5 shadow-md active:scale-90">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </div>
 
-    function resetToZero() {
-      document.getElementById("modalInputQty").value = "0";
-    }
+                <!-- Fotky zboží (více) -->
+                <div class="pt-2 border-t border-slate-100">
+                    <label class="block text-xs font-semibold text-slate-500 mb-2">Fotky zboží (možno více)</label>
+                    <input type="file" id="input-photo-goods" accept="image/*" capture="environment" multiple class="hidden" onchange="handleGoodsPhotos(event)">
+                    <label for="input-photo-goods" class="flex items-center justify-center gap-2 w-full py-3.5 px-4 border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-semibold rounded-xl cursor-pointer transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>Přidat foto zboží</span>
+                    </label>
+                    <div id="preview-goods" class="mt-3 flex gap-2.5 overflow-x-auto no-scrollbar pb-1 empty:hidden"></div>
+                </div>
+            </div>
 
-    function saveAndLockCurrentItem() {
-      if (!activeEditingId) return;
-      const item = inventoryState.find(i => i.id === activeEditingId);
-      if (!item || item.locked) return;
+            <!-- Akční tlačítka -->
+            <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="saveReceipt()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    Uložit příjem do historie
+                </button>
 
-      const input = document.getElementById("modalInputQty");
-      let valStr = input.value.trim().replace(",", ".");
-      let parsed = parseFloat(valStr);
+                <button type="button" onclick="sendProtocolEmail()" class="w-full py-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    Odeslat protokol na e-mail
+                </button>
 
-      if (isNaN(parsed)) {
-        alert("Zadejte prosím platné číslo (může být i záporné pro korekci).");
-        return;
-      }
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="copyProtocol()" class="py-3 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-semibold text-sm rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                        Kopírovat text
+                    </button>
+                    <button type="button" onclick="shareProtocolNative()" class="py-3 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 font-semibold text-sm rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                        Sdílet s fotkami
+                    </button>
+                </div>
 
-      const now = new Date();
-      const timeStr = `${pad(now.getDate())}.${pad(now.getMonth()+1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-      
-      let gpsStr = "GPS nedostupná";
-      if (currentGPS.ready) {
-        gpsStr = `${currentGPS.lat}, ${currentGPS.lng} (±${currentGPS.acc}m)`;
-      }
+                <button type="button" onclick="resetForm()" class="w-full py-2.5 text-slate-500 hover:text-slate-700 font-medium text-xs transition">
+                    Vymazat formulář a začít znovu
+                </button>
+            </div>
+        </section>
 
-      item.fyzicky = parsed;
-      item.locked = true;
-      item.timestamp = timeStr;
-      item.gps = gpsStr;
+        <!-- ZÁLOŽKA 2: Historie příjemek -->
+        <section id="tab-history" class="hidden space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Historie v tomto skladu</h2>
+                <span id="history-count" class="text-xs font-semibold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="history-list" class="space-y-3"></div>
+        </section>
 
-      saveCurrentState();
-      closeCountModal();
-      renderList();
-    }
+    </main>
 
-    function createCorrectionRow(originId) {
-      const origin = inventoryState.find(i => i.id === originId);
-      if (!origin) return;
+    <!-- Spodní mobilní navigace -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg">
+        <div class="max-w-lg mx-auto grid grid-cols-2">
+            <button onclick="switchTab('new')" id="nav-new" class="flex flex-col items-center justify-center py-2.5 text-blue-600 font-semibold border-t-2 border-blue-600">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <span class="text-xs">Nový příjem</span>
+            </button>
+            <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center py-2.5 text-slate-500 font-medium border-t-2 border-transparent">
+                <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-xs">Historie</span>
+            </button>
+        </div>
+    </nav>
 
-      const newId = `row-${Date.now()}-${Math.floor(Math.random()*1000)}`;
-      const newRow = {
-        id: newId,
-        cispol: origin.cispol,
-        ean: origin.ean,
-        nazev: origin.nazev,
-        mj: origin.mj,
-        pozadovano: 0,
-        fyzicky: null,
-        locked: false,
-        timestamp: "",
-        gps: ""
-      };
-
-      const originIndex = inventoryState.findIndex(i => i.id === originId);
-      inventoryState.splice(originIndex + 1, 0, newRow);
-
-      saveCurrentState();
-      renderList();
-      openCountModal(newId);
-    }
-
-    function handleSearch() {
-      const val = document.getElementById("searchInput").value;
-      document.getElementById("clearSearchBtn").style.display = val ? "block" : "none";
-      renderList();
-    }
-
-    function clearSearch() {
-      document.getElementById("searchInput").value = "";
-      document.getElementById("clearSearchBtn").style.display = "none";
-      renderList();
-    }
-
-    // Export CSV
-    function exportResultsCSV() {
-      if (inventoryState.length === 0) {
-        alert("Nejsou k dispozici žádná data k exportu.");
-        return;
-      }
-
-      let csv = "\uFEFFcispol;ean;nazev;mj;pozadovano;fyzicky;rozdil;status;cas_zapisu;gps\r\n";
-      inventoryState.forEach(item => {
-        const rozdil = item.fyzicky !== null ? Number((item.fyzicky - item.pozadovano).toFixed(3)) : "";
-        const status = item.locked ? "UZAMCENO" : "NEZADANO";
-        const row = [
-          cleanCSV(item.cispol),
-          cleanCSV(item.ean),
-          cleanCSV(item.nazev),
-          cleanCSV(item.mj),
-          item.pozadovano,
-          item.fyzicky !== null ? item.fyzicky : "",
-          rozdil,
-          status,
-          cleanCSV(item.timestamp),
-          cleanCSV(item.gps)
-        ];
-        csv += row.join(";") + "\r\n";
-      });
-
-      downloadFile(csv, `${currentSpec.inventura_id}_vysledek.csv`, "text/csv;charset=utf-8;");
-    }
-
-    // Export JSON
-    function exportResultsJSON() {
-      const output = {
-        inventura_id: currentSpec.inventura_id,
-        nazev_akce: currentSpec.nazev_akce,
-        verze_dat: currentSpec.verze_dat,
-        datum_exportu: new Date().toISOString(),
-        zaznamy: inventoryState
-      };
-      const jsonStr = JSON.stringify(output, null, 2);
-      downloadFile(jsonStr, `${currentSpec.inventura_id}_vysledek.json`, "application/json;charset=utf-8;");
-    }
-
-    function downloadFile(content, fileName, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    function openDataModal() {
-      document.getElementById("dataModal").classList.add("active");
-    }
-
-    function closeDataModal() {
-      document.getElementById("dataModal").classList.remove("active");
-    }
-
-    function handleFileSelected(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        processRawImport(evt.target.result);
-        closeDataModal();
-      };
-      reader.readAsText(file, "UTF-8");
-    }
-
-    function loadFromTextInput() {
-      const text = document.getElementById("dataTextInput").value.trim();
-      if (!text) {
-        alert("Vložte text.");
-        return;
-      }
-      processRawImport(text);
-      closeDataModal();
-    }
-
-    function processRawImport(content) {
-      const trimmed = content.trim();
-      if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-        try {
-          const parsed = JSON.parse(trimmed);
-          if (!parsed.inventura_id || !Array.isArray(parsed.polozky)) {
-            alert("Neplatný JSON formát. Musí obsahovat 'inventura_id' a pole 'polozky'.");
-            return;
-          }
-          applyNewSpec(parsed);
-          return;
-        } catch (e) {
-          alert("Chyba při parsování JSON: " + e.message);
-          return;
-        }
-      }
-
-      // Parsování CSV formátu
-      parseCSVImport(content);
-    }
-
-    function parseCSVImport(content) {
-      const lines = content.split(/\r?\n/).filter(l => l.trim() !== "");
-      if (lines.length < 2) {
-        alert("CSV musí obsahovat záhlaví a řádky.");
-        return;
-      }
-
-      const delimiter = lines[0].includes(";") ? ";" : ",";
-      const headers = lines[0].split(delimiter).map(h => normalizeStr(h));
-
-      const idxCispol = headers.findIndex(h => h.includes("cispol") || h.includes("kod"));
-      const idxEan = headers.findIndex(h => h.includes("ean") || h.includes("bar"));
-      const idxNazev = headers.findIndex(h => h.includes("nazev") || h.includes("name"));
-      const idxMj = headers.findIndex(h => h.includes("mj") || h.includes("jednotka"));
-      const idxPozadovano = headers.findIndex(h => h.includes("pozadovano") || h.includes("mnozstvi"));
-
-      if (idxCispol === -1 || idxNazev === -1 || idxPozadovano === -1) {
-        alert("Hlavička CSV musí mít alespoň: cispol; nazev; pozadovano (volitelně ean, mj).");
-        return;
-      }
-
-      const items = [];
-      for (let i = 1; i < lines.length; i++) {
-        const parts = lines[i].split(delimiter);
-        if (parts.length < 3) continue;
-
-        items.push({
-          cispol: (parts[idxCispol] || "").trim(),
-          ean: idxEan !== -1 ? (parts[idxEan] || "").trim() : "",
-          nazev: (parts[idxNazev] || "").trim(),
-          mj: idxMj !== -1 ? (parts[idxMj] || "").trim().toUpperCase() : "KS",
-          pozadovano: parseFloat((parts[idxPozadovano] || "0").replace(",", ".")) || 0
-        });
-      }
-
-      if (items.length === 0) {
-        alert("Žádné položky k načtení.");
-        return;
-      }
-
-      const dynamicSpec = {
-        inventura_id: `CSV-${Date.now()}`,
-        nazev_akce: `Import CSV (${items.length} položek)`,
-        verze_dat: "1.0",
-        polozky: items
-      };
-
-      applyNewSpec(dynamicSpec);
-    }
-
-    function applyNewSpec(newSpec) {
-      currentSpec = newSpec;
-      const key = getStorageKey(currentSpec.inventura_id);
-      const existing = localStorage.getItem(key);
-
-      if (existing) {
-        if (confirm(`Inventura s ID [${currentSpec.inventura_id}] již v zařízení existuje. Chcete pokračovat v rozpracovaném stavu? (Zvolte Zrušit pro čistý start).`)) {
-          inventoryState = JSON.parse(existing);
-        } else {
-          buildFreshState();
-        }
-      } else {
-        buildFreshState();
-      }
-
-      renderUI();
-      alert(`Načtena inventura: ${currentSpec.nazev_akce} (${inventoryState.length} položek).`);
-    }
-
-    function resetCurrentInventory() {
-      if (confirm(`Opravdu smazat rozpracovaná data pro inventuru ${currentSpec.inventura_id}?`)) {
-        buildFreshState();
-        renderList();
-        closeDataModal();
-      }
-    }
-
-    function pad(n) { return n < 10 ? "0" + n : n; }
-    function cleanCSV(v) { return `"${(v || "").toString().replace(/"/g, '""')}"`; }
-    function escapeHtml(str) {
-      return (str || "").toString()
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-  </script>
-</body>
-</html>
+    <!-- MODAL: Nastavení a fixace úložiště -->
+    <div id="modal-settings" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2
